@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Celebration</title>
+
+<style>
+/* ===== BASIC ===== */
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  height:100vh;
+  background:linear-gradient(to bottom,#ffe0ec,#fff);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+/* ===== PAGES ===== */
+.page{
+  display:none;
+  text-align:center;
+  padding:20px;
+  max-width:500px;
+  z-index:5;
+}
+.page.active{display:block;}
+
+h1{color:#e91e63;}
+p{font-size:18px;}
+
+button{
+  margin-top:25px;
+  padding:12px 30px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+  background:#ff4081;
+  color:#fff;
+  cursor:pointer;
+}
+
+/* ===== MUSIC BTN ===== */
+#musicBtn{
+  position:fixed;
+  top:15px;
+  right:15px;
+  z-index:1000;
+  padding:8px 14px;
+  border-radius:20px;
+  background:#ff4081;
+  color:white;
+  border:none;
+}
+
+/* ===== PHOTOS ===== */
+.photo-list{
+  max-height:60vh;
+  overflow-y:auto;
+}
+.photo-list img{
+  width:90%;
+  max-width:300px;
+  margin:15px auto;
+  display:block;
+  border-radius:12px;
+  box-shadow:0 6px 15px rgba(0,0,0,.3);
+  opacity:0;
+  transform:translateY(20px);
+  animation:fadeInUp .8s ease forwards;
+  touch-action:pinch-zoom;
+}
+@keyframes fadeInUp{
+  to{opacity:1;transform:none;}
+}
+
+/* ===== REALISTIC BALLOONS ===== */
+.balloon{
+  position:fixed;
+  bottom:-100px;
+  border-radius:50%;
+  opacity:.9;
+  animation:floatUp linear forwards;
+}
+.balloon::after{
+  content:"";
+  position:absolute;
+  bottom:-40px;
+  left:50%;
+  width:2px;
+  height:40px;
+  background:#aaa;
+}
+@keyframes floatUp{
+  to{transform:translateY(-120vh);}
+}
+
+/* ===== CONFETTI ===== */
+.confetti{
+  position:fixed;
+  top:-10px;
+  width:6px;
+  height:10px;
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  to{transform:translateY(120vh) rotate(360deg);opacity:0;}
+}
+
+/* ===== FIREWORKS ===== */
+.firework{
+  position:fixed;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  animation:explode .8s ease-out forwards;
+}
+@keyframes explode{
+  to{
+    transform:translate(var(--x),var(--y));
+    opacity:0;
+  }
+}
+
+/* ===== CAKE ===== */
+.cake{
+  width:200px;
+  height:120px;
+  background:#ffb6c1;
+  border-radius:10px;
+  margin:30px auto;
+  position:relative;
+}
+.candle{
+  width:10px;
+  height:40px;
+  background:#fff;
+  position:absolute;
+  top:-40px;
+  left:50%;
+  transform:translateX(-50%);
+}
+.flame{
+  width:12px;
+  height:12px;
+  background:orange;
+  border-radius:50%;
+  position:absolute;
+  top:-12px;
+  left:-1px;
+  animation:flicker .2s infinite alternate;
+}
+@keyframes flicker{
+  from{transform:scale(1);}
+  to{transform:scale(1.3);}
+}
+</style>
+</head>
+
+<body>
+
+<button id="musicBtn" onclick="toggleMusic()">🎵 Play</button>
+<audio id="bgMusic" loop>
+  <source src="music.mp3">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+  <h1>🎉 Happy Birthday 🎉</h1>
+  <p>i hope you like it.</p>
+  <button onclick="nextPage(1)">Next →</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+  <h1>Special Moments</h1>
+  <p>Every moment here means something special.</p>
+  <button onclick="nextPage(2)">Next →</button>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3">
+  <h1>Memories 📸</h1>
+  <div class="photo-list">
+    <img src="photo1.jpg" style="animation-delay:.1s">
+    <img src="photo2.jpg" style="animation-delay:.3s">
+    <img src="photo3.jpg" style="animation-delay:.5s">
+  </div>
+  <button onclick="nextPage(3)">Next →</button>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4">
+  <h1>🎉 Congratulations 🎉</h1>
+  <div class="cake">
+    <div class="candle">
+      <div class="flame"></div>
+    </div>
+  </div>
+  <p>Wishing you happiness and smiles always.</p>
+</div>
+
+<script>
+/* PAGE */
+function nextPage(n){
+  document.getElementById("page"+n).classList.remove("active");
+  document.getElementById("page"+(n+1)).classList.add("active");
+}
+
+/* MUSIC */
+let playing=false;
+function toggleMusic(){
+  const m=document.getElementById("bgMusic");
+  const b=document.getElementById("musicBtn");
+  playing? (m.pause(),b.innerText="🎵 Play"):(m.play(),b.innerText="⏸ Pause");
+  playing=!playing;
+}
+
+/* BALLOONS */
+function balloon(){
+  const b=document.createElement("div");
+  b.className="balloon";
+  let s=Math.random()*40+40;
+  b.style.width=s+"px";
+  b.style.height=s*1.3+"px";
+  b.style.left=Math.random()*100+"vw";
+  b.style.background=`hsl(${Math.random()*360},80%,65%)`;
+  let d=Math.random()*8+8;
+  b.style.animationDuration=d+"s";
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(),d*1000);
+}
+setInterval(balloon,600);
+
+/* CONFETTI */
+function confetti(){
+  const c=document.createElement("div");
+  c.className="confetti";
+  c.style.left=Math.random()*100+"vw";
+  c.style.background=`hsl(${Math.random()*360},90%,60%)`;
+  let d=Math.random()*3+2;
+  c.style.animationDuration=d+"s";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),d*1000);
+}
+setInterval(confetti,200);
+
+/* FIREWORKS */
+function firework(){
+  for(let i=0;i<20;i++){
+    const f=document.createElement("div");
+    f.className="firework";
+    f.style.left=Math.random()*100+"vw";
+    f.style.top=Math.random()*50+"vh";
+    f.style.background=`hsl(${Math.random()*360},100%,60%)`;
+    f.style.setProperty("--x",(Math.random()*200-100)+"px");
+    f.style.setProperty("--y",(Math.random()*200-100)+"px");
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),800);
+  }
+}
+setInterval(firework,3000);
+</script>
+
+</body>
+</html>
